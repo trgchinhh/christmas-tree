@@ -489,6 +489,127 @@ def build_scene():
         r = rng.uniform(3.25, 3.7)
         lamp(r * math.cos(a), r * math.sin(a), 1.2 + rng.uniform(0, .8))
 
+    # ---- Patchy snow streaks and snowmen on the lawn --------------------
+    def snow_ball(cx, cy, cz, r, color, appear, step=.035):
+        n = int(math.ceil(r / step))
+        for ix in range(-n, n + 1):
+            px = cx + ix * step
+            fx = ((px - cx) / r) ** 2
+            if fx > 1.0:
+                continue
+            for iy in range(-n, n + 1):
+                py = cy + iy * step
+                fy = ((py - cy) / r) ** 2
+                if fx + fy > 1.0:
+                    continue
+                for iz in range(-n, n + 1):
+                    pz = cz + iz * step
+                    if fx + fy + ((pz - cz) / r) ** 2 > 1.0:
+                        continue
+                    s.cube((px, py, pz), (step, step, step),
+                           shade(color, 3), appear)
+
+    def snow_drift(cx, cz, length, width, height, angle, appear):
+        ca, sa = math.cos(angle), math.sin(angle)
+        ph1 = rng.uniform(0, math.tau)
+        ph2 = rng.uniform(0, math.tau)
+        cell = .12
+        hx, hz = length * .5, width * .5
+        nx = int(math.ceil(hx / cell))
+        nz = int(math.ceil(hz / cell))
+        for ix in range(-nx, nx + 1):
+            lx = ix * cell
+            for iz in range(-nz, nz + 1):
+                lz = iz * cell
+                e = (lx / hx) ** 2 + (lz / hz) ** 2
+                if e >= 1.0:
+                    continue
+                base = 1.0 - e
+                lump = .70 + .30 * (0.5 + 0.5 * math.sin(lx * 7.0 + ph1)
+                                    * math.cos(lz * 5.3 + ph2))
+                h = height * (base ** .5) * lump
+                layers = int(round(h / cell))
+                if layers < 1:
+                    continue
+                px = cx + ca * lx - sa * lz
+                pz = cz + sa * lx + ca * lz
+                for k in range(layers):
+                    s.cube((px, GY + cell * (k + .5), pz),
+                           (cell, cell, cell),
+                           shade((236, 241, 250), 4), appear)
+
+    snow_spots = [
+        (2.4, -0.7, 1.7, .85, .34), (3.1, 1.9, 2.2, .95, .42),
+        (4.2, -2.2, 1.9, .75, .30), (2.2, 2.6, 1.3, .60, .28),
+        (5.4, 0.4, 2.4, .90, .40), (3.6, -3.4, 1.6, .70, .30),
+        (6.2, 2.5, 2.2, 1.00, .44), (4.8, -4.8, 2.0, .85, .36),
+        (7.0, -1.0, 2.5, .95, .40), (5.0, 5.0, 1.9, .80, .34),
+    ]
+    for r, a, ln, wd, ht in snow_spots:
+        snow_drift(r * math.cos(a), r * math.sin(a), ln, wd, ht,
+                   a + math.pi * .5 + rng.uniform(-.5, .5),
+                   .55 + rng.uniform(0, .25))
+
+    # Many more heaped drifts so the lawn is covered in snowy mounds.
+    for _ in range(56):
+        a = rng.uniform(0, math.tau)
+        r = rng.uniform(1.9, 8.2)
+        maxln = max(.8, min(3.0, (r - 1.4) * 2.0))
+        ln = rng.uniform(.7, maxln)
+        wd = rng.uniform(.40, 1.40)
+        ht = rng.uniform(.14, .52)
+        snow_drift(r * math.cos(a), r * math.sin(a), ln, wd, ht,
+                   rng.uniform(0, math.tau), .55 + rng.uniform(0, .35))
+
+    def snowman(cx, cz, sc, face, appear):
+        rb, rm, rh = .105 * sc, .078 * sc, .058 * sc
+        yb = GY + rb
+        ym = yb + rb + rm - .02 * sc
+        yh = ym + rm + rh - .015 * sc
+        snow = (238, 243, 252)
+        snow_ball(cx, yb, cz, rb, snow, appear)
+        snow_ball(cx, ym, cz, rm, snow, appear)
+        snow_ball(cx, yh, cz, rh, snow, appear)
+        fx, fz = math.cos(face), math.sin(face)
+        # Eyes
+        for sgn in (-1, 1):
+            s.cube((cx + fx * rh * .8 - fz * rh * .30 * sgn,
+                    yh + rh * .20,
+                    cz + fz * rh * .8 + fx * rh * .30 * sgn),
+                   (.016, .016, .016), (32, 32, 38), appear)
+        # Carrot nose
+        for k in range(4):
+            d = rh * .85 + k * rh * .38
+            sz = (.020 - k * .003) * sc
+            s.cube((cx + fx * d, yh + rh * .02 - k * .004 * sc,
+                    cz + fz * d), (sz, sz, sz),
+                   (242, 132, 40), appear)
+        # Buttons
+        for k in range(3):
+            s.cube((cx + fx * rm * .86,
+                    ym + (k - 1) * rm * .36,
+                    cz + fz * rm * .86),
+                   (.018 * sc, .018 * sc, .018 * sc),
+                   (40, 40, 48), appear)
+        # Twig arms
+        for sgn in (-1, 1):
+            for k in range(4):
+                t = k / 3.0
+                ax = cx - fz * sgn * (rm * .85 + t * rm * .85)
+                az = cz + fx * sgn * (rm * .85 + t * rm * .85)
+                ay = ym + rm * .10 + t * rm * .75
+                s.cube((ax, ay, az),
+                       (.018 * sc, .018 * sc, .018 * sc),
+                       (104, 68, 42), appear)
+
+    snowmen = [(2.5, .5, 1.0, 2.1), (3.0, 3.4, .92, 0.4),
+               (2.3, 4.4, 1.05, 4.2), (2.8, 1.9, .95, 5.3),
+               (2.1, 5.7, .88, 3.0)]
+    for r, a, sc, face in snowmen:
+        cx, cz = r * math.cos(a), r * math.sin(a)
+        snow_drift(cx, cz, .95 * sc, .95 * sc, .14 * sc, face, 1.0)
+        snowman(cx, cz, sc, face, 1.1)
+
     # ---- Santa's sleigh, reindeer and a detailed jolly Santa -------------
     blocks = []
 
