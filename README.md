@@ -2,7 +2,7 @@
 
 - Vibecode 
 
-[Ảnh](img/demo.png)
+![Ảnh](img/demo.png)
 
 ## Tác giả
 **Nguyễn Trường Chinh (NTC++)**<br>
