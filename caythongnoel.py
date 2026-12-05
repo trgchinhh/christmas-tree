@@ -30,7 +30,7 @@ TREE_R = 1.12
 
 # Tên file nhạc nền. Đặt file mp3 cùng thư mục với script này,
 # hoặc sửa thành đường dẫn đầy đủ, ví dụ: "D:/ThuGian_Python/nhac_giang_sinh.mp3"
-MUSIC_FILE = "nhac_giang_sinh.mp3"
+MUSIC_FILE = "jinglebell.mp3"
 MUSIC_VOLUME = 0.6  # 0.0 - 1.0
 
 # One cube is drawn many times using GPU instancing.
