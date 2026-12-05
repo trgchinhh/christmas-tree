@@ -91,38 +91,36 @@ def build_scene():
     # ---- Starry night sky -------------------------------------------------
     star_colors = [(120, 155, 225), (205, 222, 255),
                    (255, 224, 150), (255, 255, 255)]
-    for _ in range(1400):
-        x = rng.uniform(-7.5, 7.5)
-        y = rng.uniform(-1.0, 8.0)
-        z = rng.uniform(-14.0, -4.5)
-        if y < -0.8:
-            continue
-        q = rng.choice([.02, .025, .03, .04, .055])
+    for _ in range(2000):
+        x = rng.uniform(-15.0, 15.0)
+        y = 0.3 + 7.5 * rng.random()
+        z = rng.uniform(-19.0, -6.0)
+        q = rng.choice([.03, .04, .05, .065, .085])
         c = star_colors[int(rng.integers(0, len(star_colors)))]
         s.cube((x, y, z), (q, q, q), c, 0, 0, rng.uniform(0, math.tau), 3)
 
     # A denser diagonal "milky way" band.
-    for _ in range(460):
-        x = rng.uniform(-7.5, 7.5)
-        y = 3.2 + 0.55 * x + rng.normal(0, 1.1)
-        z = rng.uniform(-14.0, -5.0)
-        if y < -0.8:
+    for _ in range(650):
+        x = rng.uniform(-15.0, 15.0)
+        y = 2.5 + 0.30 * x + rng.normal(0, 1.0)
+        z = rng.uniform(-19.0, -7.0)
+        if y < 0.3:
             continue
-        q = rng.choice([.015, .02, .025, .03])
+        q = rng.choice([.02, .028, .036, .045])
         s.cube((x, y, z), (q, q, q), (170, 190, 235), 0, 0,
                rng.uniform(0, math.tau), 3)
 
     # A handful of larger, bright stars.
-    for _ in range(40):
-        x = rng.uniform(-6, 6)
-        y = rng.uniform(0, 4.5)
-        z = rng.uniform(-12, -6)
-        q = rng.uniform(.06, .10)
+    for _ in range(60):
+        x = rng.uniform(-13, 13)
+        y = rng.uniform(1.0, 6.0)
+        z = rng.uniform(-18, -8)
+        q = rng.uniform(.08, .12)
         s.cube((x, y, z), (q, q, q), (255, 245, 210), 0, 0,
                rng.uniform(0, math.tau), 3)
 
     # Gentle crescent moon, fixed in the sky.
-    mx, my, mz, mr = -4.4, 2.9, -11.0, 0.62
+    mx, my, mz, mr = -4.4, 3.3, -11.0, 0.62
     mstep = .08
     ext = int(mr / mstep) + 1
     for ix in range(-ext, ext + 1):
@@ -145,7 +143,7 @@ def build_scene():
     gx = -76.0
     while gx <= 76.0:
         gz = -90.0
-        while gz <= 18.0:
+        while gz <= 44.0:
             s.cube((gx, BASE_Y - .09, gz), (tile, .10, tile),
                    ground_col, 0.0, 0, 0, 7)
             gz += tile
@@ -462,30 +460,44 @@ def build_scene():
     church(6.1 * math.cos(2.15), 6.1 * math.sin(2.15), math.pi,
            1.7 + rng.uniform(0, .3))
 
-    # A ring of cosy cottages
-    n_houses = 26
-    for i in range(n_houses):
-        a = (i + rng.uniform(-.3, .3)) / n_houses * math.tau
-        r = rng.uniform(3.9, 6.5)
-        cx, cz = r * math.cos(a), r * math.sin(a)
-        rot = (math.pi / 2) * int(rng.integers(0, 4))
-        w = rng.uniform(.46, .82)
-        d = rng.uniform(.42, .72)
-        h = rng.uniform(.42, .82)
-        wall = wall_palette[int(rng.integers(0, len(wall_palette)))]
-        roof = roof_palette[int(rng.integers(0, len(roof_palette)))]
-        house(cx, cz, rot, w, d, h, wall, roof, 1.6 + rng.uniform(0, 1.8))
+    # Rings of cosy cottages spreading out towards the horizon
+    house_rings = ((24, 3.8, 5.2), (22, 6.3, 7.8),
+                   (30, 8.6, 10.6), (40, 11.6, 14.0),
+                   (50, 15.0, 18.0), (58, 19.0, 23.0),
+                   (64, 24.0, 29.0))
+    for ring, (n_houses, r_lo, r_hi) in enumerate(house_rings):
+        jr = .3 if ring < 2 else .16
+        for i in range(n_houses):
+            a = ((i + rng.uniform(-jr, jr) + ring * .5) / n_houses
+                 * math.tau)
+            r = rng.uniform(r_lo, r_hi)
+            cx, cz = r * math.cos(a), r * math.sin(a)
+            rot = (math.pi / 2) * int(rng.integers(0, 4))
+            w = rng.uniform(.46, .82)
+            d = rng.uniform(.42, .72)
+            h = rng.uniform(.42, .82)
+            wall = wall_palette[int(rng.integers(0, len(wall_palette)))]
+            roof = roof_palette[int(rng.integers(0, len(roof_palette)))]
+            house(cx, cz, rot, w, d, h, wall, roof,
+                  1.6 + rng.uniform(0, 1.8))
 
     # Evergreen trees tucked between the houses
-    for _ in range(22):
+    for _ in range(32):
         a = rng.uniform(0, math.tau)
-        r = rng.uniform(3.4, 7.0)
+        r = rng.uniform(3.4, 8.2)
         mini_tree(r * math.cos(a), r * math.sin(a),
                   rng.uniform(.7, 1.35), 1.4 + rng.uniform(0, 1.6))
 
+    # Scattered trees out in the wider valley
+    for _ in range(55):
+        a = rng.uniform(0, math.tau)
+        r = rng.uniform(9.0, 28.0)
+        mini_tree(r * math.cos(a), r * math.sin(a),
+                  rng.uniform(.8, 1.5), 1.6 + rng.uniform(0, 1.5))
+
     # A ring of warm street lamps
-    for i in range(12):
-        a = (i + .5) / 12 * math.tau
+    for i in range(18):
+        a = (i + .5) / 18 * math.tau
         r = rng.uniform(3.25, 3.7)
         lamp(r * math.cos(a), r * math.sin(a), 1.2 + rng.uniform(0, .8))
 
@@ -550,16 +562,55 @@ def build_scene():
                    a + math.pi * .5 + rng.uniform(-.5, .5),
                    .55 + rng.uniform(0, .25))
 
-    # Many more heaped drifts so the lawn is covered in snowy mounds.
-    for _ in range(56):
+    # A handful of heaped drifts for shape.
+    for _ in range(12):
         a = rng.uniform(0, math.tau)
-        r = rng.uniform(1.9, 8.2)
-        maxln = max(.8, min(3.0, (r - 1.4) * 2.0))
-        ln = rng.uniform(.7, maxln)
-        wd = rng.uniform(.40, 1.40)
-        ht = rng.uniform(.14, .52)
+        r = rng.uniform(2.0, 8.4)
+        maxln = max(.8, min(2.6, (r - 1.4) * 2.0))
+        ln = rng.uniform(.8, maxln)
+        wd = rng.uniform(.45, 1.15)
+        ht = rng.uniform(.16, .42)
         snow_drift(r * math.cos(a), r * math.sin(a), ln, wd, ht,
-                   rng.uniform(0, math.tau), .55 + rng.uniform(0, .35))
+                   rng.uniform(0, math.tau), .55 + rng.uniform(0, .3))
+
+    # Thin dusting spread evenly across the whole lawn.
+    dstep = .5
+    dspan = 15.0
+    dgrid = int(dspan / dstep)
+    for gx in range(-dgrid, dgrid + 1):
+        for gz in range(-dgrid, dgrid + 1):
+            px = gx * dstep + rng.uniform(-.18, .18)
+            pz = gz * dstep + rng.uniform(-.18, .18)
+            rr = math.hypot(px, pz)
+            if rr < 1.45 or rr > dspan:
+                continue
+            if rng.random() > (.85 if rr < 9.5 else .55):
+                continue
+            scl = 1.0 if rr < 10.0 else .8
+            sw = rng.uniform(.18, .34) * scl
+            sd = rng.uniform(.18, .34) * scl
+            ap = .6 + rng.uniform(0, .35)
+            s.cube((px, GY + .03, pz), (sw, .045, sd),
+                   shade((238, 243, 252), 5), ap)
+            if rng.random() < .16:
+                s.cube((px, GY + .075, pz), (sw * .8, .045, sd * .8),
+                       shade((242, 246, 253), 4), ap)
+
+    # Coarser dusting reaching out towards the foggy horizon.
+    ostep = 1.1
+    ospan = 30.0
+    ogrid = int(ospan / ostep)
+    for gx in range(-ogrid, ogrid + 1):
+        for gz in range(-ogrid, ogrid + 1):
+            px = gx * ostep + rng.uniform(-.4, .4)
+            pz = gz * ostep + rng.uniform(-.4, .4)
+            rr = math.hypot(px, pz)
+            if rr < 15.0 or rr > ospan or rng.random() > .6:
+                continue
+            sw = rng.uniform(.35, .72)
+            sd = rng.uniform(.35, .72)
+            s.cube((px, GY + .03, pz), (sw, .045, sd),
+                   shade((238, 243, 252), 5), .6 + rng.uniform(0, .35))
 
     def snowman(cx, cz, sc, face, appear):
         rb, rm, rh = .105 * sc, .078 * sc, .058 * sc
@@ -834,7 +885,7 @@ def build_scene():
         limb((-0.20, 0.10, zc), (0.34, 0.28, zc), 0.022, 0.022,
              (232, 196, 96), step=.03)
 
-    s.block_model(blocks, (0, .20, 0), 2.75, .0)
+    s.block_model(blocks, (0, 1.0, 0), 2.75, .0)
 
     # ---- Light falling snow ----------------------------------------------
     for _ in range(260):
@@ -1024,7 +1075,7 @@ def main():
     paused=False
     scene_time=0.0
     angle=0.0
-    pitch=.18
+    pitch=.12
     camera_distance=17.0
     previous=time.perf_counter()
     dragging=False
