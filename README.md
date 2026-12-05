@@ -1,6 +1,6 @@
 # Cây thông Noel 
 
-- Vibecode 
+- Vibecode bằng opencode model Big Pickle
 
 ![Ảnh](img/demo-3.png)
 
